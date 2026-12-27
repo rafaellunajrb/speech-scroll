@@ -4,7 +4,7 @@
   "private": true,
   "description": "A voice-following teleprompter in a single HTML file (speech-scroll-app.html).",
   "scripts": {
-    "test": "node tests/regression.js && node tests/features.js",
+    "test": "node tests/regression.js && node tests/features.js && node tests/reliability.js",
     "replay": "node tests/replay-log.js",
     "package": "python3 tools/build_handoff.py"
   },

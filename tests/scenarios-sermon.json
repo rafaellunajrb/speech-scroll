@@ -1,0 +1,279 @@
+[
+  {"name": "sermon: whole read-through without saying the headings",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"say": "good morning church it is a joy to open the word with you again", "after": "with you again", "neverLost": true},
+     {"say": "this morning i want to talk about a simple truth that is easy to forget when life gets heavy god remembers you by name", "after": "god remembers you by name", "neverLost": true},
+     {"say": "have you ever walked into a room full of people and realized that nobody knew your name", "after": "nobody knew your name", "neverLost": true},
+     {"say": "many of us know that feeling some of us carry it every day", "after": "carry it every day", "neverLost": true},
+     {"say": "but now thus saith the lord that created thee o jacob and he that formed thee o israel", "after": "formed thee o israel", "neverLost": true},
+     {"say": "fear not for i have redeemed thee i have called thee by thy name thou art mine", "after": "thou art mine", "neverLost": true},
+     {"say": "isaiah chapter 43 verse 1", "after": "chapter 43 verse 1", "neverLost": true},
+     {"say": "notice what the lord says here he does not call israel a crowd or a nation or a problem to be solved", "after": "a problem to be solved", "neverLost": true},
+     {"say": "he says i have called you by your name you are mine", "after": "you are mine", "neverLost": true},
+     {"say": "in the year 1907 a great revival began in the city of pyongyang", "after": "city of pyongyang", "neverLost": true},
+     {"say": "people confessed their sins openly and whole families turned to christ", "after": "turned to christ", "neverLost": true},
+     {"say": "historians count the meetings and the crowds but heaven counted each person one by one", "after": "each person one by one", "neverLost": true},
+     {"say": "he has not forgotten you", "after": "one by one he has not forgotten you", "neverLost": true},
+     {"say": "when my friend kim soo jin moved from busan to seoul she was 19 years old", "after": "she was nineteen years old", "neverLost": true},
+     {"say": "she worked 12 hours a day in a crowded factory and slept in a room shared with 3 other girls", "after": "three other girls", "neverLost": true},
+     {"say": "for 40 days she did not speak to anyone about her faith she told me later that she felt invisible", "after": "she felt invisible", "neverLost": true},
+     {"say": "then one evening an old deacon named park hyun woo stopped her at the door of a small church", "after": "door of a small church", "neverLost": true},
+     {"say": "and said soo jin we prayed for you by name this morning", "after": "by name this morning", "neverLost": true},
+     {"say": "she cried right there on the steps someone knew her name and that meant that god had not lost track of her", "after": "lost track of her", "neverLost": true},
+     {"say": "he has not forgotten you", "after": "track of her he has not forgotten you", "neverLost": true},
+     {"say": "some of you are tired this morning you have been faithful in small things for a long time and nobody seems to notice", "after": "nobody seems to notice", "neverLost": true},
+     {"say": "you may be wondering whether your prayers are reaching anyone at all", "after": "reaching anyone at all", "neverLost": true},
+     {"say": "and we know that all things work together for good to them that love god to them who are the called according to his purpose", "after": "according to his purpose", "neverLost": true},
+     {"say": "romans chapter 8 verse 28", "after": "chapter 8 verse 28", "neverLost": true},
+     {"say": "paul does not say that all things are good he says that god works all things together for good", "after": "god works all things together for good", "neverLost": true},
+     {"say": "that is a very different promise it means your hard season is not wasted", "after": "season is not wasted", "neverLost": true},
+     {"say": "it means the lord is still writing your story even in the chapters you would rather skip", "after": "you would rather skip", "neverLost": true},
+     {"say": "on the third day the women went to the tomb expecting death and they found life", "after": "and they found life", "neverLost": true},
+     {"say": "they went looking for a body and the risen lord called mary by her name", "after": "called mary by her name", "neverLost": true},
+     {"say": "he has not forgotten you", "after": "her name he has not forgotten you", "neverLost": true},
+     {"say": "so this week when you feel unseen remember the deacon at the church door", "after": "at the church door", "neverLost": true},
+     {"say": "remember the voice in the garden remember that the lord who made the stars also knows the name your mother gave you", "after": "your mother gave you", "neverLost": true},
+     {"say": "let us pray lord thank you that you call us by name help us to rest in your faithfulness", "after": "rest in your faithfulness", "neverLost": true},
+     {"say": "and help us to see the people around us the way you see them in jesus name amen", "after": "in jesus name amen", "tolerance": 0, "neverLost": true}
+   ]},
+
+  {"name": "skip: one sentence in the middle of a paragraph",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Notice what the Lord says"},
+     {"say": "notice what the lord says here", "after": "the lord says here"},
+     {"say": "he says i have called you by your name you are mine", "after": "you are mine", "neverLost": true}
+   ]},
+
+  {"name": "skip: a whole paragraph",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Notice what the Lord says"},
+     {"say": "notice what the lord says here he does not call israel a crowd or a nation or a problem to be solved he says i have called you by your name you are mine", "after": "you are mine"},
+     {"say": "when my friend kim soo jin moved from busan to seoul", "after": "from busan to seoul", "neverLost": true}
+   ]},
+
+  {"name": "skip: a whole section (about 120 words)",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"say": "good morning church it is a joy to open the word with you again", "after": "with you again"},
+     {"say": "when my friend kim soo jin moved from busan to seoul she was 19 years old", "after": "she was nineteen years old", "neverLost": true}
+   ]},
+
+  {"name": "skip: more than 400 words is out of reach, shows Lost you, and a click recovers",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"say": "good morning church it is a joy to open the word with you again", "after": "with you again"},
+     {"say": "so this week when you feel unseen remember the deacon at the church door", "stay": true, "lost": true},
+     {"click": "So this week"},
+     {"say": "so this week when you feel unseen remember the deacon at the church door", "after": "at the church door", "lost": false}
+   ]},
+
+  {"name": "ad-lib: a short aside holds the place without Lost you",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "In the year 1907"},
+     {"say": "in the year 1907 a great revival began in the city of pyongyang", "after": "city of pyongyang"},
+     {"say": "isn't that amazing", "stay": true, "neverLost": true},
+     {"say": "people confessed their sins openly and whole families turned to christ", "after": "turned to christ", "neverLost": true}
+   ]},
+
+  {"name": "ad-lib: a long aside shows Lost you, then reading finds the place again",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "In the year 1907"},
+     {"say": "in the year 1907 a great revival began in the city of pyongyang", "after": "city of pyongyang"},
+     {"say": "i visited that region with my parents when i was a little boy and my grandmother used to tell me how the prayer meetings lasted all night long and nobody wanted to go home", "stay": true, "lost": true},
+     {"say": "people confessed their sins openly and whole families turned to christ", "after": "turned to christ", "lost": false}
+   ]},
+
+  {"name": "ad-lib: previewing the refrain early must not jump ahead to it",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "known": "a 3-word phrase heard in an ad-lib that appears later in the text pulls the highlight ahead to it (relocate). Simulated only: needs a real log before changing the matcher",
+   "steps": [
+     {"say": "good morning church it is a joy to open the word with you again this morning i want to talk about a simple truth that is easy to forget when life gets heavy god remembers you by name", "after": "god remembers you by name"},
+     {"say": "and here is the main point for today he has not forgotten you", "stay": true, "tolerance": 2},
+     {"say": "have you ever walked into a room full of people", "after": "a room full of people"}
+   ]},
+
+  {"name": "ad-lib: quoting an earlier line must not jump back to it",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "known": "a 4-word phrase heard in an ad-lib that appeared up to 200 words earlier pulls the highlight back to it (relocate). Simulated only: needs a real log before changing the matcher",
+   "steps": [
+     {"click": "When my friend Kim"},
+     {"say": "when my friend kim soo jin moved from busan to seoul she was 19 years old", "after": "she was nineteen years old"},
+     {"say": "just like the lord told israel i have called you by your name", "stay": true, "tolerance": 2, "maxBack": 2},
+     {"say": "she worked 12 hours a day in a crowded factory", "after": "in a crowded factory"}
+   ]},
+
+  {"name": "repeat: a line said twice for emphasis (sample sermon)",
+   "source": "simulated", "scriptFile": "../handoff/sample-sermon.txt",
+   "known": "the repeat matches a similar line later in the sermon (\"faithful even when\"), so the highlight jumps about 100 words ahead and then back. Simulated only: needs a real log before changing the matcher",
+   "steps": [
+     {"click": "He said, God is faithful"},
+     {"say": "he said god is faithful even when i am not god is faithful", "after": "even when i am not god is faithful"},
+     {"say": "even when i am not god is faithful", "stay": true, "tolerance": 1, "maxBack": 6},
+     {"say": "in lamentations chapter 3 verses 22 and 23 we read that his mercies are new every morning", "after": "new every morning great", "tolerance": 1}
+   ]},
+
+  {"name": "repeat: the refrain said three times, then reading on",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "known": "each repeat matches the next copy of the refrain later in the sermon, so the highlight runs ahead to the third copy and can't find its way back (more than 200 words). Simulated only: needs a real log before changing the matcher",
+   "steps": [
+     {"click": "In the year 1907"},
+     {"say": "historians count the meetings and the crowds but heaven counted each person one by one", "after": "each person one by one"},
+     {"say": "he has not forgotten you", "after": "one by one he has not forgotten you"},
+     {"say": "he has not forgotten you", "stay": true, "tolerance": 1},
+     {"say": "he has not forgotten you", "stay": true, "tolerance": 1},
+     {"say": "when my friend kim soo jin moved from busan to seoul", "after": "from busan to seoul", "lost": false}
+   ]},
+
+  {"name": "stumble: restarting a sentence after a false start",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Notice what the Lord says"},
+     {"say": "notice what the lord says here he does not", "after": "says here he does not"},
+     {"say": "he does not call israel a crowd or a nation", "after": "or a nation", "neverLost": true, "maxBack": 0}
+   ]},
+
+  {"name": "fillers: um, uh, amen and you know between words",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Some of you are tired"},
+     {"say": "some of you are um tired this morning amen you have been faithful uh in small things you know for a long time", "after": "for a long time", "neverLost": true},
+     {"say": "hallelujah and nobody seems to notice", "after": "nobody seems to notice", "neverLost": true}
+   ]},
+
+  {"name": "scripture: the reference read the short way (Romans 8:28)",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "And we know that all things"},
+     {"say": "and we know that all things work together for good to them that love god to them who are the called according to his purpose", "after": "according to his purpose"},
+     {"say": "romans 8:28", "after": "chapter 8 verse 28", "neverLost": true},
+     {"say": "paul does not say that all things are good", "after": "all things are good", "neverLost": true}
+   ]},
+
+  {"name": "scripture: Chrome runs the reference numbers together (romans 828)",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "And we know that all things"},
+     {"say": "and we know that all things work together for good to them that love god to them who are the called according to his purpose", "after": "according to his purpose"},
+     {"say": "romans 828", "neverLost": true},
+     {"say": "paul does not say that all things are good", "after": "all things are good", "neverLost": true}
+   ]},
+
+  {"name": "scripture: the reference line not read at all",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "But now thus saith"},
+     {"say": "but now thus saith the lord that created thee o jacob and he that formed thee o israel fear not for i have redeemed thee i have called thee by thy name thou art mine", "after": "thou art mine"},
+     {"say": "notice what the lord says here", "after": "the lord says here", "neverLost": true}
+   ]},
+
+  {"name": "scripture: skipped and paraphrased instead of read",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "known": "the paraphrase says \"the lord is\", which appears later in the text, so the highlight jumps ahead to it (relocate). Simulated only: needs a real log before changing the matcher",
+   "steps": [
+     {"click": "Some of you are tired"},
+     {"say": "some of you are tired this morning you have been faithful in small things for a long time and nobody seems to notice you may be wondering whether your prayers are reaching anyone at all", "after": "reaching anyone at all"},
+     {"say": "paul tells the romans that everything that happens to those who love the lord is being used for their good", "stay": true, "tolerance": 2},
+     {"say": "paul does not say that all things are good he says", "after": "all things are good he says"}
+   ]},
+
+  {"name": "numbers: years, counts and ordinals as Chrome writes them",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "In the year 1907"},
+     {"say": "in the year 1907 a great revival began", "after": "great revival began", "neverLost": true},
+     {"click": "For 40 days"},
+     {"say": "for forty days she did not speak to anyone", "after": "not speak to anyone", "neverLost": true},
+     {"click": "On the third day"},
+     {"say": "on the 3rd day the women went to the tomb", "after": "went to the tomb", "neverLost": true}
+   ]},
+
+  {"name": "Korean names and places as Chrome might hear them",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "When my friend Kim"},
+     {"say": "when my friend kim sujin moved from pusan to soul she was 19 years old", "after": "she was nineteen years old", "neverLost": true},
+     {"click": "Then one evening an old deacon"},
+     {"say": "then one evening an old deacon named park young woo stopped her at the door of a small church and said sue jean we prayed for you by name", "after": "prayed for you by name", "neverLost": true}
+   ]},
+
+  {"name": "Korean name in the sample sermon heard as English words (jay one)",
+   "source": "simulated", "scriptFile": "../handoff/sample-sermon.txt",
+   "steps": [
+     {"click": "My friend Jae-won"},
+     {"say": "my friend jay one once told me a story about this verse when he was a young man in soul", "after": "young man in seoul", "neverLost": true}
+   ]},
+
+  {"name": "accent: Korean-accented English, about 1 word in 5 misheard",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Some of you are tired"},
+     {"say": "some of you are tired this morning you have been faithful in small sings for long time and nobody seem to notice", "after": "nobody seems to notice", "neverLost": true, "maxAhead": 2},
+     {"say": "you may be wandering whether you're players are leaching anyone at all", "after": "reaching anyone at all", "neverLost": true, "maxAhead": 2}
+   ]},
+
+  {"name": "accent: heavy, about 1 word in 3 misheard in scripture",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "And we know that all things"},
+     {"say": "and we know that all sings walk together for good to dem that rub god to dem who are the cold according to his purpose", "after": "according to his purpose", "tolerance": 2, "maxAhead": 2},
+     {"say": "paul does not say that all things are good", "after": "all things are good", "lost": false}
+   ]},
+
+  {"name": "reading a [note] aloud by mistake",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "It means the Lord is still writing"},
+     {"say": "it means the lord is still writing your story even in the chapters you would rather skip", "after": "you would rather skip"},
+     {"say": "slow down look at the camera", "stay": true, "tolerance": 2},
+     {"say": "on the third day the women went to the tomb", "after": "went to the tomb", "maxAhead": 3}
+   ]},
+
+  {"name": "going back to re-read the previous paragraph",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "She cried right there"},
+     {"say": "she cried right there on the steps someone knew her name and that meant that god had not lost track of her", "after": "lost track of her"},
+     {"say": "then one evening an old deacon named park hyun woo stopped her at the door", "after": "stopped her at the door"}
+   ]},
+
+  {"name": "going back more than 200 words is out of reach and shows Lost you",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Some of you are tired"},
+     {"say": "some of you are tired this morning", "after": "tired this morning"},
+     {"say": "good morning church it is a joy to open the word with you again this morning i want to talk about a simple truth that is easy to forget when life gets heavy", "stay": true, "tolerance": 3, "lost": true}
+   ]},
+
+  {"name": "Chrome restarts its session mid-sentence (a word is lost in the gap)",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "She cried right there"},
+     {"say": "she cried right there on the", "after": "right there on the"},
+     {"newSession": true},
+     {"say": "someone knew her name and that meant", "after": "and that meant", "neverLost": true}
+   ]},
+
+  {"name": "Chrome ends the session before finalising the last words",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "She cried right there"},
+     {"say": "she cried right there on the steps", "as": "i", "after": "there on the steps"},
+     {"newSession": true},
+     {"say": "someone knew her name and that meant", "after": "and that meant", "neverLost": true}
+   ]},
+
+  {"name": "Chrome sends two interim parts (steady text plus a fresh guess)",
+   "source": "simulated", "scriptFile": "fixtures/remembered-by-name.txt",
+   "steps": [
+     {"click": "Paul does not say"},
+     {"results": [["paul does not say that", false], [" all things", false]], "after": "say that all things"},
+     {"results": [["paul does not say that all things are", false], [" good he says", false]], "after": "are good he says"},
+     {"results": [["paul does not say that all things are good he says that god works", true]], "after": "that god works"},
+     {"say": "all things together for good", "after": "god works all things together for good"}
+   ]}
+]
