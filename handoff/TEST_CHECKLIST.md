@@ -54,10 +54,19 @@ Press **Edit text → Load sample → Use this text**, then **Restart**.
     and you get a verdict. Try mumbling once to see a "missed words" verdict.
 25. **Countdown:** in camera mode, press Start. 3-2-1 shows, then listening starts. Press Start again during the countdown to cancel it.
 
+## C4. Library backup
+26. **Export:** press **O**, then **Export library**. A file like `speech-scroll-library-2026-12-27.json` downloads,
+    and the list says "Last exported today".
+27. **Import into an empty browser:** open the app in a Chrome **Guest** window (profile icon → Guest), press **O**,
+    choose **Import library** and pick that file. Your sermons appear, and each opens at your saved place.
+    If your settings differ, it asks first: **Cancel** keeps that window's settings.
+28. **Import the same file again.** It says they were already in your list, and nothing appears twice.
+29. **Pick a .txt file in Import library.** It says that file isn't a backup and changes nothing.
+
 ## D. Debug log
-26. **Open the file with `?debug` at the end of the address.** A "Download session log" button appears.
+30. **Open the file with `?debug` at the end of the address.** A "Download session log" button appears.
     Read a sentence, press it, and a `.json` file downloads. Hovering over the button shows how many events it has recorded.
 
 ## E. Whatever the task changed
-27. **Do the chat's own numbered test steps.**
-28. **Check the task's feature in both light and dark theme**, and in a narrow window (drag the window narrow).
+31. **Do the chat's own numbered test steps.**
+32. **Check the task's feature in both light and dark theme**, and in a narrow window (drag the window narrow).

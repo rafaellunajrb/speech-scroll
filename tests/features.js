@@ -392,6 +392,131 @@ async function start(page) {
     check('first run starts with the welcome sermon', saved.sermons.length === 1 && saved.sermons[0].title === 'Welcome to Speech Scroll');
   }
 
+  // --- Library backup: export and import -------------------------------------------------------
+  const sampleSermon = path.join(__dirname, '../handoff/sample-sermon.txt');
+  const fontSize = (page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+  const backupFile = (sermons, extra = {}) => ({ name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(Object.assign({ app: 'speech-scroll', kind: 'library', schema: 3, sermons }, extra))) });
+  const listNames = (page) => page.$$eval('#libraryList .name', (els) => els.map((e) => e.textContent));
+  {
+    const page = await open(browser, { text: 'An older sermon saved before the library existed. It has its own words.' });
+    await page.keyboard.press('o');
+    check('the list says the library has not been exported yet', (await page.textContent('#backupInfo')) === 'Not exported yet');
+    await page.setInputFiles('#addFileInput', sampleSermon);
+    await page.waitForTimeout(200);
+    await page.click('.w >> text=Notice');
+    await page.keyboard.press('o');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exportBtn')]);
+    const backupPath = await download.path();
+    const backup = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
+    const faith = backup.sermons.find((s) => s.title === 'The Faithfulness of God') || {};
+    check('Export library downloads one file with every sermon, its text, place and dates, plus settings',
+      /^speech-scroll-library-\d{4}-\d\d-\d\d\.json$/.test(download.suggestedFilename()) && backup.app === 'speech-scroll' &&
+      backup.sermons.length === 2 && faith.text.startsWith('# The Faithfulness of God') && faith.pos > 0 &&
+      faith.added > 0 && faith.opened > 0 && backup.settings.fontSize === 40,
+      `${download.suggestedFilename()}, ${backup.sermons.length} sermons, place ${faith.pos}`);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('speechScroll.v2')));
+    check('after exporting, the list says so and remembers it', (await page.textContent('#libraryNote')).includes('with 2 sermons') &&
+      (await page.textContent('#backupInfo')) === 'Last exported today' && stored.lastExport > 0, await page.textContent('#libraryNote'));
+
+    // Another browser (a new laptop, say) with its own sermon and a bigger text size.
+    const other = await open(browser, { store: { text: 'A sermon only the other laptop has.', pos: 0, seenMicHint: true, settings: { fontSize: 60 } } });
+    await other.keyboard.press('o');
+    let asked = '';
+    other.once('dialog', (d) => { asked = d.message(); d.dismiss(); });
+    await other.setInputFiles('#importInput', backupPath);
+    await other.waitForTimeout(200);
+    const names = await listNames(other);
+    check('Import library adds the backup\'s sermons and keeps the ones already here', names.length === 3 &&
+      names.includes('The Faithfulness of God') && names.some((n) => n.startsWith('An older sermon')) && names.includes('A sermon only the other laptop has.'), names.join('|'));
+    check('import says how many it added', (await other.textContent('#libraryNote')).startsWith('Added 2 sermons.'), await other.textContent('#libraryNote'));
+    check('import asks before replacing settings, and Cancel keeps yours', asked.includes('settings') && (await fontSize(other)) === '60px' &&
+      (await other.textContent('#libraryNote')).includes('Your own settings were kept'), asked);
+    await other.click('#libraryList li:has-text("The Faithfulness of God") .open');
+    check('an imported sermon opens at its saved place', (await current(other)) === 'Notice', await current(other));
+    await other.keyboard.press('o');
+    check('the last result clears when the list is opened again', await other.isHidden('#libraryNote'));
+    other.once('dialog', (d) => d.accept());
+    await other.setInputFiles('#importInput', backupPath);
+    await other.waitForTimeout(200);
+    check('importing the same file again skips sermons already here', (await listNames(other)).length === 3 &&
+      (await other.textContent('#libraryNote')).startsWith('2 were already in your list'), await other.textContent('#libraryNote'));
+    check('OK on the settings question uses the backup\'s settings', (await fontSize(other)) === '40px', await fontSize(other));
+    await other.setInputFiles('#importInput', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Just a sermon, not a backup.') });
+    await other.waitForTimeout(200);
+    check('a file that isn\'t a backup is refused with a clear message', (await other.textContent('#libraryNote')).startsWith('That file isn\'t a Speech Scroll backup') &&
+      (await listNames(other)).length === 3);
+    for (const p of [page, other]) if (p.errors.length) check('no page errors', false, p.errors.join('; '));
+  }
+  {
+    // The browser's storage fills up partway through an import: stop cleanly and say what didn't fit.
+    const page = await open(browser);
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      window.room = { text: 1, index: Infinity }; // writes left before the storage is "full"
+      Storage.prototype.setItem = function (key, value) {
+        const kind = key.startsWith('speechScroll.text.') ? 'text' : key === 'speechScroll.v2' ? 'index' : '';
+        if (kind && window.room[kind]-- <= 0) throw new DOMException('Storage is full', 'QuotaExceededError');
+        return set.call(this, key, value);
+      };
+    });
+    await page.keyboard.press('o');
+    await page.setInputFiles('#importInput', backupFile(['One', 'Two', 'Three'].map((t) => ({ title: t, text: `# ${t}\n\nThe sermon called ${t}.` }))));
+    await page.waitForTimeout(200);
+    const note = await page.textContent('#libraryNote');
+    check('a full storage stops the import cleanly and names what didn\'t fit', note.startsWith('Added 1 sermon.') &&
+      note.includes('didn\'t fit: "Two", "Three"') && await page.isVisible('#libraryNote.warn') && (await listNames(page)).length === 2, note);
+    // If the list itself can't be saved, that sermon is undone, so no text is left without its entry.
+    await page.evaluate(() => { window.room = { text: Infinity, index: 0 }; });
+    await page.setInputFiles('#importInput', backupFile([{ title: 'Four', text: '# Four\n\nThe fourth one.' }]));
+    await page.waitForTimeout(200);
+    check('if the list can\'t be saved, that sermon is left out', (await page.textContent('#libraryNote')).includes('didn\'t fit: "Four"') &&
+      (await listNames(page)).length === 2, await page.textContent('#libraryNote'));
+    await page.reload();
+    const kept = await page.evaluate(() => ({
+      titles: JSON.parse(localStorage.getItem('speechScroll.v2')).sermons.map((e) => e.title),
+      texts: Object.keys(localStorage).filter((k) => k.startsWith('speechScroll.text.')).length
+    }));
+    check('after reloading, the sermons that fit are kept and nothing half-saved is left', kept.titles.length === 2 &&
+      kept.titles.includes('One') && kept.texts === 2, JSON.stringify(kept));
+  }
+
+  // --- Backup reminder -----------------------------------------------------------------------------
+  {
+    const DAY = 24 * 60 * 60 * 1000;
+    // Opens the app with a saved library (seeded once, so a reload shows what the app saved itself).
+    const withLibrary = async (count, extra = {}) => {
+      const page = await open(browser);
+      const sermons = Array.from({ length: count }, (_, i) => ({ id: 'own' + i, title: `Sermon ${i + 1}`, words: 4, added: Date.now() - 40 * DAY, opened: Date.now() - i, pos: 0 }));
+      await page.evaluate(([sermons, extra]) => {
+        const welcome = JSON.parse(localStorage.getItem('speechScroll.v2')).sermons[0];
+        localStorage.setItem('speechScroll.v2', JSON.stringify(Object.assign({ schema: 3, seenMicHint: true, currentId: 'own0', sermons: sermons.concat(welcome) }, extra)));
+        for (const e of sermons) localStorage.setItem('speechScroll.text.' + e.id, `# ${e.title}\n\nSome words to read.`);
+      }, [sermons, extra]);
+      await page.reload();
+      return page;
+    };
+    const page = await withLibrary(3, { settings: { cameraMode: true } });
+    const msg = (await page.isVisible('#banner.info')) ? await page.textContent('#bannerText') : '(no banner)';
+    check('after 30 days without an export, 3 sermons bring a gentle backup reminder', msg.startsWith('Your 3 sermons are kept only in this browser') && msg.includes('Export library'), msg);
+    await page.keyboard.press(' ');
+    check('the reminder goes away as soon as a camera-mode countdown starts', await page.isHidden('#banner') && await page.isVisible('#countdown'));
+    await page.reload();
+    check('the reminder shows at most once a week', await page.isHidden('#banner'));
+    const exported = await withLibrary(3, { lastExport: Date.now() - 5 * DAY });
+    const few = await withLibrary(2); // plus the welcome sermon, which doesn't count
+    check('no reminder after a recent export, or with fewer than 3 sermons of your own', await exported.isHidden('#banner') && await few.isHidden('#banner'));
+    // Sermons brought in from a backup count as added today, so a new laptop isn't nagged straight away.
+    const moved = await open(browser);
+    await moved.keyboard.press('o');
+    await moved.setInputFiles('#importInput', backupFile([1, 2, 3].map((i) => ({ text: `# Old ${i}\n\nSome words.`, added: Date.now() - 100 * DAY, opened: Date.now() - 50 * DAY }))));
+    await moved.waitForTimeout(200);
+    await moved.reload();
+    const movedCount = await moved.evaluate(() => JSON.parse(localStorage.getItem('speechScroll.v2')).sermons.length);
+    check('no reminder straight after importing a backup into a new browser', movedCount === 4 && await moved.isHidden('#banner'), `${movedCount} sermons`);
+    for (const p of [page, exported, few, moved]) if (p.errors.length) check('no page errors', false, p.errors.join('; '));
+  }
+
   // --- Microphone check ----------------------------------------------------------------------------
   {
     const page = await open(browser, { text: 'Anything.' });

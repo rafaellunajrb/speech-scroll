@@ -7,10 +7,12 @@ They read English translations of Korean sermons aloud on camera, using a laptop
 ## Status (October 2026): read this first
 - **v1.2.0 is live** at https://rafaellunajrb.github.io/speech-scroll/ (GitHub Pages from `master`, root). The owner confirmed it works
   and may have installed it as a Chrome app. The repository was renamed from `your_first_code` to `speech-scroll`, and `master` is the main branch.
+- **v1.3.0 (December 2026) adds library backup** (export, import and a reminder). The owner hasn't tried it yet.
 - **Built so far:**
   - **Tracking:** word-by-word voice tracking with a "Lost you" state and network retry.
   - **Recording:** camera mode, a countdown, and a microphone check.
   - **Sermons:** the sermon text format, sections, a time and pace display, and the sermon library.
+  - **Backup:** "Export library" and "Import library" in the Sermons dialog, and a gentle reminder to export.
   - **Tools:** a `?debug` session log and a replay tool. The history is in `handoff/CHANGELOG.md`.
 - **Still not tested with a real voice.** Every tracking number so far comes from simulated recognizer output.
   The owner was asked to do a real read-through with `?debug` and camera mode, and bring the downloaded log plus notes.
@@ -20,9 +22,7 @@ They read English translations of Korean sermons aloud on camera, using a laptop
    - **Replay it:** `npm run replay -- log.json` before and after any change.
    - **Find out:** where tracking jumped ahead, fell behind or jumped back. In particular, check whether a line repeated for emphasis triggered a backward `relocate()`, how Chrome wrote Bible references, names and numbers, and whether session restarts lost words.
    - **Fix only what the log shows,** with the smallest change. Add the problem stretch to `tests/scenarios.json`, then update brief section 5 with what real Chrome does.
-2. **Library export and import (backup).** The sermon library lives only in this browser's localStorage, so a browser reset or a new laptop loses it.
-   Add "Export library" (one JSON file: index plus texts) and "Import library" (merge, skipping identical texts) in the Sermons dialog, plus an occasional gentle backup reminder.
-   The owner was told this is the next feature to build if no log is ready.
+2. **Library export and import (backup): done in v1.3.0.** Ask the owner whether it works for them, and remind them to keep an exported file somewhere safe.
 3. **Then, one at a time and only if the owner wants them:**
    - **A summary after each reading:** duration, pace, where it lost you, and fast or slow sections.
    - **A target length** with a quiet ahead/behind indicator.
@@ -57,7 +57,7 @@ They read English translations of Korean sermons aloud on camera, using a laptop
 - Saved data shape changes: bump `SCHEMA` and add a step to `migrate()`.
 
 ## Commands
-- `npm install` (once), then `npm test`: replay scenarios plus 90 feature checks in headless Chromium (under a minute).
+- `npm install` (once), then `npm test`: replay scenarios plus 108 feature checks in headless Chromium (under a minute).
   In the Claude Code cloud sandbox, Playwright is global: `NODE_PATH=$(npm root -g) npm test`.
   `PW_CHANNEL=chrome npm test` uses an installed Google Chrome instead of Playwright's Chromium (GitHub does this).
 - `npm run replay -- path/to/log.json [--trace]`: compares a real session against the current code.

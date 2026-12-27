@@ -80,7 +80,9 @@ If a new version breaks something, upload your previous saved version the same w
 
 ## Where things stand
 
-Version 1.2.0 has camera mode, the sermon text format, sections, the time display, full-length debug logs,
-a **sermon library**, a **microphone check** (M) and a **countdown** before reading in camera mode.
+Version 1.3.0 has camera mode, the sermon text format, sections, the time display, full-length debug logs,
+a **sermon library**, a **microphone check** (M), a **countdown** before reading in camera mode,
+and **library backup**: **Export library** and **Import library** in the Sermons list (O).
+Export a backup now and then, and keep the file somewhere safe, such as a USB stick or a cloud drive.
 **It has not yet been tested with a real voice.** **Step R** in `CHAT_PLAN.md` is a real read-through with the recording log on,
 and **Chat 1** uses that log to tune the tracking for preaching.
