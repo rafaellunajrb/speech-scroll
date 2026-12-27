@@ -1,6 +1,6 @@
 # Chat plan
 
-**Already done:** camera mode, the sermon text format, the section list, the time display, full-length debug logs (v1.1.0), plus the sermon library, the microphone check and the camera-mode countdown (v1.2.0).
+**Already done:** camera mode, the sermon text format, the section list, the time display, full-length debug logs (v1.1.0), plus the sermon library, the microphone check and the camera-mode countdown (v1.2.0), and library backup: export, import and a reminder (v1.3.0).
 
 Do the rest in order, with **one new chat per task**. For every chat:
 - **Attach** the latest `speech-scroll-app.html` and `PROJECT_BRIEF.md`, plus any extra file the task lists.
@@ -15,7 +15,7 @@ Do the rest in order, with **one new chat per task**. For every chat:
 |---|---|---|
 | R | **Real read-through with `?debug`** (no chat, you do this) | — |
 | 1 | Tune tracking from your real log | the log file from R |
-| 2 | Library backup (export and import) | — (can be done before R) |
+| 2 | ~~Library backup (export and import)~~ **Done in v1.3.0** | — |
 | 3+ | Optional extras | only if R or real use shows the need |
 
 ---
@@ -59,7 +59,9 @@ Version bump, changelog line, numbered test steps.
 
 ---
 
-## Chat 2: Library backup (export and import)
+## Chat 2: Library backup (export and import): done in v1.3.0
+
+**Already built, so there's nothing to do here.** The prompt is kept as a record of what was asked for.
 
 **Attach:** `speech-scroll-app.html`, `PROJECT_BRIEF.md`
 

@@ -37,7 +37,7 @@ Search for these names; line numbers drift.
 
 | Section | Key items |
 |---|---|
-| Config & storage | `APP_VERSION` (shown in Settings and in logs). `TUNING`: every tracking and timing knob in one object (lookahead, relocate ranges, `LOST_AFTER`, `FOLLOW_PAUSE`, `QUIET_WARN`, `MAX_NET_RETRIES`, `DEFAULT_WPM`, `PACE_WINDOW`, `PEEK_TIME`). `STORE_KEY = 'speechScroll.v2'` holds `{schema: 3, settings, seenMicHint, currentId, sermons: [{id, title, words, added, opened, pos, fileName?}]}`. Each sermon's text is stored separately under `TEXT_KEY + id`, so saving your place never rewrites every text (browser storage is about 5 MB, roughly 70 sermons). `SCHEMA` + `migrate()` upgrade older saved data (2→3 turns the old single text into the first sermon). `restoreLibrary()` also removes orphaned texts. `saveIndex()`/`saveSoon()` save the index, and `writeText()` reports a full storage. `DEFAULTS` + `RANGES` + `cleanSettings()` validate settings. `browserLang()`, `SAMPLE`, `saveSoon()` |
+| Config & storage | `APP_VERSION` (shown in Settings and in logs). `TUNING`: every tracking and timing knob in one object (lookahead, relocate ranges, `LOST_AFTER`, `FOLLOW_PAUSE`, `QUIET_WARN`, `MAX_NET_RETRIES`, `DEFAULT_WPM`, `PACE_WINDOW`, `PEEK_TIME`). `STORE_KEY = 'speechScroll.v2'` holds `{schema: 3, settings, seenMicHint, currentId, sermons: [{id, title, words, added, opened, pos, fileName?}], lastExport, lastBackupReminder}` (the last two are timestamps in ms, 0 = never; they're optional and read with defaults, so v1.3.0 didn't bump `SCHEMA`). Each sermon's text is stored separately under `TEXT_KEY + id`, so saving your place never rewrites every text (browser storage is about 5 MB, roughly 70 sermons). `SCHEMA` + `migrate()` upgrade older saved data (2→3 turns the old single text into the first sermon). `restoreLibrary()` also removes orphaned texts. `saveIndex()` (returns false if it couldn't save)/`saveSoon()` save the index, and `writeText()` reports a full storage. `DEFAULTS` + `RANGES` + `cleanSettings()` validate settings. `browserLang()`, `SAMPLE`, `saveSoon()` |
 | Debug session log | `DEBUG` (URL has `?debug`), `logEvent(type, data)`, `downloadLog()`. Holds up to 60,000 events, enough for a 90-minute sermon. Identical repeated results are skipped. Each `result` event stores Chrome's results from `resultIndex` onward and the position **after** processing. Also start/audiostart/end/error/jump/lost/quiet. The file includes the version, settings and text. In debug mode, `window.speechScroll` gives tools read-only access (`pos`, `jumpTo`, `context`) |
 | Word normalisation | `normWords(s)`: lowercase, strip accents and apostrophes, `1,000→1000`, split on non-letters/digits, map number words to digits (`NUMBERS`) and a few homophones (`SAME_SOUND`). `similar(a,b)`: exact match, or a prefix/Levenshtein match for words of 4+ letters |
 | Rendering | `parseBlocks()` reads the sermon format: `# ` = `<h1>` title, `## `+ = `<h2>` section, consecutive `> ` lines = `<blockquote>`, blank line = new `<p>`. `render()` builds spans, `appendLine()` splits `[notes]` out (a note can continue across lines but stops at the end of its block), and notes become `<span class="note">`, never words. `spans[s] = {el, first}` (`first` = index into `words`, or -1). `words[i] = {n, span}` holds normalised words for matching. `sections[] = {title, level, span}` |
@@ -48,7 +48,7 @@ Search for these names; line numbers drift.
 | Time & pace | Elapsed time counts only while listening (`startClock`/`stopClock`/`resetClock`, which Restart and Home reset). `notePace()` samples `{t, pos}` on voice advances, and a manual jump restarts measuring. `pace()` = words per minute over the last `PACE_WINDOW`, falling back to `DEFAULT_WPM`. `tickClock()` updates the toolbar clock ("12:34 · about 31 min left", with the pace in its tooltip) and the camera-mode corner clock |
 | Status & banner | `setStatus(kind)`: off, starting, listening, lost, reconnecting, done, error, unsupported. `showBanner(msg, info, kind)` |
 | Settings | Camera mode (and its corner clock), font size, column width, reading line (these two edit the camera-mode values while it's on), language, theme, heard strip, and the version number |
-| Sermon library | `#libraryBtn` / O opens `#libraryDlg`: the most recently opened first, with words, estimated length, % read and the date opened. `openSermon(id)` saves your place and switches. `addAndOpen(text, fileName)` reopens an identical existing text instead of duplicating it. `deleteSermon(id)` asks first. Edit text edits the open sermon, and "Paste a new sermon" uses `openEditor('new')` |
+| Sermon library | `#libraryBtn` / O opens `#libraryDlg`: the most recently opened first, with words, estimated length, % read and the date opened. `openSermon(id)` saves your place and switches. `addAndOpen(text, fileName)` reopens an identical existing text instead of duplicating it. `deleteSermon(id)` asks first. Edit text edits the open sermon, and "Paste a new sermon" uses `openEditor('new')`. **Backup (v1.3.0):** `exportLibrary()` downloads `speech-scroll-library-YYYY-MM-DD.json` = `{app: 'speech-scroll', kind: 'library', version, schema, exported, settings, sermons: [index entry + text]}`. `importLibrary(file)` merges: texts already here (compared ignoring line endings) are skipped, and `importSermon()` adds each new one under a new id, saving the index straight away. It keeps the place and the "opened" date, but `added` becomes the import time (it means "added to this browser", and the reminder counts from it). If either write fails, it undoes that sermon, stops, and names what didn't fit. `importSettings()` asks (confirm) before replacing settings, only when they differ. Results show in `#libraryNote`. `remindToBackUp()` runs at start-up: an info banner (kind `backup`) at most every `BACKUP_NAG` (7 days), when `BACKUP_MIN` (3) of your own sermons (not the welcome text) have gone `BACKUP_AFTER` (30 days) without an export, counted from the oldest one if you never exported. It never covers another banner, and Start or the countdown hides it |
 | Countdown | `beginReading()`: in camera mode, `settings.countdownSecs` (0/3/5/10, default 3) counts down before `startListening()`. Space, the mic button or Escape cancels |
 | Microphone check | `#micDlg` / M: the reader reads `CHECK_TEXT` (with a Bible reference). It shows the level meter (getUserMedia + AnalyserNode), the microphone name, what Chrome heard, and a verdict (good, warn or bad) with the words it missed. Each check has its own recognizer, and late events from an older check are ignored (`endMicCheck(report, error, c)`). The result is logged as a `miccheck` debug event |
 | Sections menu | `#sectionsBtn` (hidden without `##` sections) opens `#sectionsMenu`: title plus sections, the current one marked, arrow keys, Escape. `stepSection(±1)` for `[` / `]` |
@@ -57,7 +57,7 @@ Search for these names; line numbers drift.
 
 ### Tools and tests (only usable with Claude Code or Node.js, not in a chat)
 
-- `npm test` runs `tests/regression.js` (transcript replays in `tests/scenarios.json`) and `tests/features.js` (90 checks).
+- `npm test` runs `tests/regression.js` (transcript replays in `tests/scenarios.json`) and `tests/features.js` (108 checks).
   Both use a fake recognizer in headless Chromium. GitHub runs them automatically on every push (`.github/workflows/tests.yml`).
 - `npm run replay -- log.json` (`tests/replay-log.js`) replays a real `?debug` log through the current code and lists every
   moment where the position now differs from the live session. Use it before and after any tracking change.
@@ -83,6 +83,7 @@ After `LOST_AFTER = 8` misses in a row, the "Lost you" state shows: amber dot an
 - **In camera mode, clicker keys never bring the controls back.** Only a mouse move, touch, Tab or Escape does, so nothing flashes on screen while recording.
 - **`[notes]` are never trackable words.** Reading past them, or not reading them, mustn't affect tracking.
 - **Never jump backwards on a single word.** Only a 4-word phrase match (re-reading), a click or a key moves the highlight back.
+- **Importing a backup only adds.** It never deletes or overwrites a sermon, it skips texts already here, and it asks before replacing settings, so importing the same file twice is harmless.
 
 ## 5. What has NOT been verified
 
@@ -96,14 +97,14 @@ After `LOST_AFTER = 8` misses in a row, the "Lost you" state shows: amber dot an
 
 ## 6. Roadmap (details and prompts in CHAT_PLAN.md)
 
-**Done:** camera mode, the sermon text format, the section list, the time display and full-length debug logs (v1.1.0), plus the sermon library, the microphone check and the camera-mode countdown (v1.2.0).
+**Done:** camera mode, the sermon text format, the section list, the time display and full-length debug logs (v1.1.0), plus the sermon library, the microphone check and the camera-mode countdown (v1.2.0), and library backup: export, import and a reminder (v1.3.0).
 **Don't:** build a desktop app (Electron and similar can't use Chrome's speech service), rewrite the matcher without log evidence, or add anything that shows on screen while recording in camera mode.
 
 **Live:** v1.2.0 at <https://rafaellunajrb.github.io/speech-scroll/>, confirmed working by the owner in October 2026.
 
 1. **Real read-through with `?debug`** (Step R in CHAT_PLAN.md), then **tune from the real logs**,
    including protection against repeated lines.
-2. **Library export and import (backup).** The library lives only in this browser, so a reset or a new laptop loses it. Do this next if no log is ready yet.
+2. **Library export and import (backup): done in v1.3.0.** Ask the owner to try it, and to keep an exported file somewhere safe.
 3. **If the owner wants them:**
    - **A summary after each reading:** duration, pace, where it lost you, and fast or slow sections.
    - **A target length** with a quiet ahead/behind indicator.
@@ -112,7 +113,7 @@ After `LOST_AFTER = 8` misses in a row, the "Lost you" state shows: amber dot an
    - **An on-device recognition mode with vocabulary biasing.** Chrome's `processLocally` mode, plus `recognition.phrases` to bias it toward words from the script. Per research in October 2026, both are shipped in desktop Chrome, but biasing works only on-device. Check current Chrome docs before relying on this.
    - **A microphone level meter.**
    - **"Commit + replay" interim handling.** Restore the state saved at the last final result, then replay the current interim words on every event. That way, revised interim guesses can't leave stale jumps. It helped in simulation, but needs real logs to justify it.
-   - **Ideas for later:** choosing the microphone inside the app (`recognition.start(track)`), export and import of the sermon library, and a mirror mode (only for teleprompter glass).
+   - **Ideas for later:** choosing the microphone inside the app (`recognition.start(track)`) and a mirror mode (only for teleprompter glass).
 
 ## 7. Working rules for the assistant
 

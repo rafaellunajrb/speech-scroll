@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Speech Scroll v1.2.0 (voice-following teleprompter); the version also lives in APP_VERSION. Project brief and change plan: handoff/ folder. -->
+<!-- Speech Scroll v1.3.0 (voice-following teleprompter); the version also lives in APP_VERSION. Project brief and change plan: handoff/ folder. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -221,6 +221,18 @@
   .library .meta { display: block; font-size: 13px; color: var(--subtle); margin-top: 2px; }
   .library li.current .name::after { content: " · open now"; font-weight: 400; color: var(--accent); }
   .library .delete { flex: none; }
+  .backup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .backup .hint { margin: 0 0 0 4px; }
+  .lib-note {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--quote-bg);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .lib-note.warn { border-left-color: var(--warn); background: var(--warn-line); }
 
   /* ---------- Microphone check ---------- */
   .mic-step { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
@@ -556,7 +568,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
     <span class="label">Restart</span>
   </button>
-  <button id="libraryBtn" class="btn" title="Your sermons: open, add or delete (O)">
+  <button id="libraryBtn" class="btn" title="Your sermons: open, add, delete or back up (O)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6"/><path d="M4 19a2 2 0 0 0 2 2h12v-2"/></svg>
     <span class="label">Sermons</span>
   </button>
@@ -618,6 +630,13 @@
   <div class="dlg-body">
     <ul id="libraryList" class="library"></ul>
     <p class="hint" id="libraryHint">Each sermon remembers where you got to. Sermons are kept in this browser only.</p>
+    <div class="backup">
+      <button id="exportBtn" class="btn" type="button" title="Download one file with all your sermons, your places in them and your settings">Export library</button>
+      <button id="importBtn" class="btn" type="button" title="Add the sermons from a backup file. Sermons you already have are skipped.">Import library</button>
+      <input id="importInput" type="file" accept=".json,application/json" hidden>
+      <span id="backupInfo" class="hint"></span>
+    </div>
+    <p id="libraryNote" class="lib-note" role="status" hidden></p>
   </div>
   <div class="dlg-foot">
     <button id="addFileBtn" class="btn primary">Add from .txt file</button>
@@ -734,7 +753,7 @@
       <tr><td><kbd>C</kbd></td><td>Camera mode on or off</td></tr>
       <tr><td><kbd>+</kbd> <kbd>&minus;</kbd></td><td>Bigger or smaller text</td></tr>
       <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
-      <tr><td><kbd>O</kbd></td><td>Your sermons (open, add, delete)</td></tr>
+      <tr><td><kbd>O</kbd></td><td>Your sermons (open, add, delete, back up)</td></tr>
       <tr><td><kbd>E</kbd> / <kbd>S</kbd></td><td>Edit text / Settings</td></tr>
       <tr><td><kbd>M</kbd></td><td>Microphone check</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Cancel the countdown</td></tr>
@@ -760,7 +779,7 @@
   // ---------------------------------------------------------------------------
   // Config & storage
   // ---------------------------------------------------------------------------
-  const APP_VERSION = '1.2.0';  // bump on every release; shown in Settings and in debug logs
+  const APP_VERSION = '1.3.0';  // bump on every release; shown in Settings and in debug logs
 
   // Tracking and timing knobs, in one place. Change these only with evidence from real
   // ?debug logs (see tests/replay-log.js), and re-run the tests afterwards.
@@ -779,7 +798,8 @@
   const { LOOKAHEAD, RELOCATE_RANGE, REREAD_RANGE, LOST_AFTER, FOLLOW_PAUSE, QUIET_WARN, MAX_NET_RETRIES } = TUNING;
 
   // Saved data lives in localStorage:
-  //   STORE_KEY      { schema, settings, seenMicHint, currentId, sermons: [{ id, title, words, added, opened, pos }] }
+  //   STORE_KEY      { schema, settings, seenMicHint, currentId, sermons: [{ id, title, words, added, opened, pos }],
+  //                    lastExport, lastBackupReminder }  (the last two: ms timestamps, 0 = never; optional, added in v1.3.0)
   //   TEXT_KEY + id  the text of one sermon (kept separate, so saving your place doesn't rewrite every sermon)
   // To change its shape later: bump SCHEMA and add a step to migrate() that upgrades older data.
   const STORE_KEY = 'speechScroll.v2';
@@ -884,6 +904,9 @@ Happy reading!`;
   const stored = loadStore();
   const settings = cleanSettings(stored.settings);
   let seenMicHint = stored.seenMicHint === true;
+  // When the library was last exported, and when we last suggested it (ms; 0 = never).
+  let lastExport = Number.isFinite(stored.lastExport) ? stored.lastExport : 0;
+  let lastBackupReminder = Number.isFinite(stored.lastBackupReminder) ? stored.lastBackupReminder : 0;
 
   // --- Sermon library storage ---
   const validEntry = (e) => e && typeof e.id === 'string' && typeof e.title === 'string';
@@ -952,12 +975,16 @@ Happy reading!`;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveIndex, 400);
   }
+  // Returns false when it couldn't save (storage unavailable or full).
   function saveIndex() {
     const entry = currentEntry();
     if (entry) entry.pos = pos;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ schema: SCHEMA, settings, seenMicHint, currentId, sermons }));
-    } catch (e) { /* storage unavailable or full: settings just won't persist */ }
+      localStorage.setItem(STORE_KEY, JSON.stringify({ schema: SCHEMA, settings, seenMicHint, currentId, sermons, lastExport, lastBackupReminder }));
+      return true;
+    } catch (e) {
+      return false; // settings just won't persist
+    }
   }
   saveIndex(); // store any migration straight away
 
@@ -2097,11 +2124,13 @@ Happy reading!`;
     }));
     $('libraryHint').textContent = storageFull
       ? STORAGE_FULL
-      : 'Each sermon remembers where you got to. Sermons are kept in this browser only; keep your .txt files as a backup.';
+      : 'Each sermon remembers where you got to. Sermons are kept in this browser only, so export a backup now and then.';
+    $('backupInfo').textContent = lastExport ? 'Last exported ' + dayText(lastExport) : 'Not exported yet';
   }
 
   function openLibrary() {
     closeSections(false);
+    $('libraryNote').hidden = true;
     renderLibrary();
     libraryDlg.showModal();
     const first = libraryList.querySelector('.open');
@@ -2185,6 +2214,161 @@ Happy reading!`;
     openEditor('new');
   });
 
+  // --- Backup: export the whole library as one file, and import (merge) such a file ---
+  // The file is JSON: { app: 'speech-scroll', kind: 'library', version, schema, exported, settings,
+  //   sermons: [{ id, title, words, added, opened, pos, fileName?, text }] }.
+  // Import adds the sermons whose text isn't here yet (under new ids), keeps everything already here,
+  // and asks before replacing your settings. Each sermon keeps its place and "opened" date; "added"
+  // means added to this browser, so it becomes the import time (the backup reminder counts from it).
+  const DAY = 24 * 60 * 60 * 1000;
+  const BACKUP_AFTER = 30 * DAY;  // suggest an export once the library has gone this long without one,
+  const BACKUP_NAG = 7 * DAY;     // at most this often,
+  const BACKUP_MIN = 3;           // and only with at least this many sermons of your own
+
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const sameText = (s) => s.replace(/\r\n?/g, '\n').trim(); // the same text, whatever its line endings
+
+  function dayText(t) {
+    const d = new Date(t);
+    return d.toDateString() === new Date().toDateString()
+      ? 'today'
+      : 'on ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function showLibraryNote(msg, warn = false) {
+    const note = $('libraryNote');
+    note.textContent = msg;
+    note.classList.toggle('warn', warn);
+    note.hidden = false;
+  }
+
+  function exportLibrary() {
+    saveIndex(); // so the file has your place in the open sermon too
+    const list = [];
+    for (const e of sermons) {
+      const source = readText(e.id);
+      if (source !== null) list.push(Object.assign({}, e, { text: source }));
+    }
+    const now = new Date();
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    const name = `speech-scroll-library-${day}.json`;
+    const blob = new Blob([JSON.stringify({
+      app: 'speech-scroll', kind: 'library', version: APP_VERSION, schema: SCHEMA,
+      exported: now.toISOString(), settings, sermons: list
+    }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    lastExport = Date.now();
+    saveIndex();
+    renderLibrary();
+    showLibraryNote(`Downloaded "${name}" with ${plural(list.length, 'sermon')}. Keep a copy somewhere safe, such as a USB stick or a cloud drive.`);
+  }
+
+  // Stores one sermon from a backup under a new id, and saves the list straight away so a text is
+  // never left without its entry. Returns false (changing nothing) when it doesn't fit.
+  function importSermon(item) {
+    let id = newId();
+    while (sermons.some((e) => e.id === id) || readText(id) !== null) id = newId();
+    const entry = {
+      id, title: titleOf(item.text),
+      words: Number.isInteger(item.words) && item.words >= 0 ? item.words : 0,
+      added: Date.now(), opened: Number.isFinite(item.opened) ? item.opened : Date.now(),
+      pos: Number.isInteger(item.pos) && item.pos >= 0 ? item.pos : 0
+    };
+    if (typeof item.fileName === 'string') entry.fileName = item.fileName;
+    if (!writeText(id, item.text)) return false;
+    sermons.push(entry);
+    if (saveIndex()) return true;
+    sermons.pop();
+    try { localStorage.removeItem(TEXT_KEY + id); } catch (e) { /* storage unavailable */ }
+    storageFull = true;
+    return false;
+  }
+
+  // Asks before replacing your settings with the backup's, only when they differ.
+  // Returns a sentence for the result note ('' when there was nothing to ask).
+  function importSettings(saved) {
+    if (!saved || typeof saved !== 'object') return '';
+    const incoming = cleanSettings(saved);
+    if (Object.keys(DEFAULTS).every((k) => incoming[k] === settings[k])) return '';
+    if (!confirm('This backup also has settings (text size, theme, camera mode and so on) that are different from yours here.\n\nPress OK to use the backup\'s settings, or Cancel to keep yours.')) {
+      return 'Your own settings were kept.';
+    }
+    const oldLang = settings.lang;
+    Object.assign(settings, incoming);
+    applySettings();
+    if (rec && settings.lang !== oldLang) {
+      rec.lang = settings.lang;
+      if (wantListening) try { rec.abort(); } catch (err) { /* not running */ } // restarts in the new language
+    }
+    return 'Your settings now match the backup.';
+  }
+
+  async function importLibrary(file) {
+    let data = null;
+    try { data = JSON.parse(await file.text()); } catch (e) { /* not a backup file */ }
+    if (!data || data.app !== 'speech-scroll' || !Array.isArray(data.sermons)) {
+      showLibraryNote('That file isn\'t a Speech Scroll backup. Choose a .json file made with "Export library". (To add a sermon from a .txt file, use "Add from .txt file".)', true);
+      return;
+    }
+    // Skip sermons already here (and repeats within the file); add the rest until storage is full.
+    const have = new Set(sermons.map((e) => readText(e.id)).filter((s) => s !== null).map(sameText));
+    const fresh = [];
+    let skipped = 0;
+    for (const item of data.sermons) {
+      if (!item || typeof item.text !== 'string' || !item.text.trim()) continue;
+      const key = sameText(item.text);
+      if (have.has(key)) {
+        skipped++;
+      } else {
+        have.add(key);
+        fresh.push(item);
+      }
+    }
+    let added = 0;
+    while (added < fresh.length && importSermon(fresh[added])) added++;
+    const missing = fresh.slice(added).map((item) => `"${titleOf(item.text)}"`);
+    renderLibrary();
+
+    const parts = [];
+    if (added) parts.push(`Added ${plural(added, 'sermon')}.`);
+    if (skipped) parts.push(skipped === 1 ? '1 was already in your list, so it was skipped.' : `${skipped} were already in your list, so they were skipped.`);
+    if (missing.length) {
+      const names = missing.length > 8 ? missing.slice(0, 8).join(', ') + ` and ${missing.length - 8} more` : missing.join(', ');
+      parts.push(`This browser's storage for Speech Scroll is full, so ${missing.length === 1 ? 'this sermon' : 'these sermons'} didn't fit: ${names}. ` +
+        'Delete some old sermons, then import the file again (sermons already here are skipped).');
+    }
+    if (!parts.length) parts.push('There were no sermons in that file.');
+    const settingsNote = importSettings(data.settings);
+    if (settingsNote) parts.push(settingsNote);
+    showLibraryNote(parts.join(' '), missing.length > 0);
+  }
+
+  $('exportBtn').addEventListener('click', exportLibrary);
+  $('importBtn').addEventListener('click', () => $('importInput').click());
+  $('importInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file) await importLibrary(file);
+  });
+
+  // At start-up, at most once a week: suggest an export when 3 or more of your own sermons (not the
+  // welcome text) have gone 30 days without one. It never covers another message, and Start hides it.
+  function remindToBackUp() {
+    const now = Date.now();
+    if (!banner.hidden || sermons.length < BACKUP_MIN || now - lastExport < BACKUP_AFTER || now - lastBackupReminder < BACKUP_NAG) return;
+    const own = sermons.filter((e) => readText(e.id) !== SAMPLE);
+    // Never exported: count from when your oldest sermon was added.
+    const oldest = Math.min(...own.map((e) => (Number.isFinite(e.added) ? e.added : now)));
+    if (own.length < BACKUP_MIN || (!lastExport && now - oldest < BACKUP_AFTER)) return;
+    lastBackupReminder = now;
+    saveIndex();
+    showBanner(`Your ${own.length} sermons are kept only in this browser. To save a backup copy, open Sermons and choose "Export library".`, true, 'backup');
+  }
+
   // ---------------------------------------------------------------------------
   // Countdown
   // ---------------------------------------------------------------------------
@@ -2193,6 +2377,7 @@ Happy reading!`;
   const counting = () => !countdownEl.hidden;
 
   function beginReading() {
+    if (bannerKind === 'backup') hideBanner(); // nothing extra on screen while recording
     const secs = settings.cameraMode ? settings.countdownSecs : 0;
     if (!secs || !SR || !words.length || atEnd()) return startListening();
     let left = secs;
@@ -2628,6 +2813,7 @@ Happy reading!`;
     setStatus('unsupported');
     showBanner('Speech recognition isn\'t available in this browser. Open this page in Google Chrome. You can still move through the text with the arrow keys.');
   }
+  remindToBackUp();
 })();
 </script>
 </body>

@@ -25,3 +25,7 @@ Add one line per change, newest at the bottom: `vX.Y (date): what changed`.
   - **Countdown:** in camera mode, a 3-2-1 countdown (configurable) before listening starts.
   - **Tidier toolbar:** icon-only buttons on narrower screens.
   - **Housekeeping:** the app now lives on `master` in the `speech-scroll` repository.
+- **v1.3.0 (Dec 2026):** library backup, in the Sermons list (O):
+  - **Export library** downloads one file with every sermon (text, place and dates) and your settings.
+  - **Import library** adds the sermons from such a file and skips ones you already have. It asks before replacing your settings, and if the browser's storage fills up it stops cleanly and names the sermons that didn't fit.
+  - **Reminder:** with 3 or more sermons and no export for 30 days, a small note suggests exporting, at most once a week. Start hides it.
